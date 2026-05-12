@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♟ Chess Game</title>
+<link rel="stylesheet" href="style.css">
+
+
+</head>
+<body>
+
+
+<h1>♟ Chess Game</h1>
+
+<div style="font-weight:bold;">
+AI Difficulty
+</div>
+
+<select id="difficulty">
+<option value="easy">Easy</option>
+<option value="medium">Intermediate</option>
+<option value="hard">Hard</option>
+<option value="master">Master</option>
+</select>
+
+<div class="timers">
+
+<div class="timer-box" id="whiteTimer">
+White : 10:00
+</div>
+
+<div class="timer-box" id="blackTimer">
+Black : 10:00
+</div>
+
+</div>
+
+
+<div id="turn">Turn : White</div>
+<div id="status"></div>
+<div id="gameOverBox">
+<div id="gameOverText"></div>
+<button onclick="location.reload()">Play Again</button>
+</div>
+<div class="board" id="board"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
