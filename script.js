@@ -667,7 +667,7 @@ resetGame();
 }catch(e){
 $('startErr').textContent = 'Cannot reach server. Check your connection.';
 }finally{
-btn.disabled = false; btn.textContent = 'Start Game';
+btn.disabled = false; btn.textContent = 'Log In';
 }
 }
 
