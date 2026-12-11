@@ -31,7 +31,7 @@ const on = (r,c) => r>=0 && r<8 && c>=0 && c<8;
 
 let board, currentTurn, selected, legalSel, castle, ep, half, lastMove,
 gameOver, history, moveCount, whiteTime, blackTime, timerInterval,
-gameId = 0, prevLevel = difficultyEl.value, snaps = [], moveLog = [], level = difficultyEl.value, me = 'w', ai = 'b', playerId = '', chosen = 'w';
+gameId = 0, prevLevel = difficultyEl.value, snaps = [], moveLog = [], level = difficultyEl.value, me = 'w', ai = 'b', playerId = '', chosen = 'w', sessionToken = '', matchId = 0, savedMatch = -1;
 
 /* ================= GAME STATE ================= */
 
@@ -49,7 +49,7 @@ return [
 }
 
 function resetGame(){
-gameId++;
+gameId++; matchId++;
 board = initBoard();
 currentTurn = 'w';
 selected = null; legalSel = [];
@@ -138,6 +138,7 @@ function endGame(text, winner){
 gameOver = true;
 clearInterval(timerInterval);
 updateTimerDisplay();
+saveResult(text, winner);
 if(winner === me){
 gameOverText.innerHTML = `<div class="win-wrap"><svg class="wcrown" aria-hidden="true"><use href="#i-crown"/></svg><div class="wbig">YOU WIN!</div><div class="wsub">${text}</div></div>`;
 gameOverBox.classList.add('show','win');
@@ -160,6 +161,7 @@ cctx.clearRect(0, 0, confettiCv.width, confettiCv.height);
 
 function hideGameOver(){
 gameOverBox.classList.remove('show','win');
+$('saveNote')?.remove();
 stopConfetti();
 }
 
@@ -650,7 +652,7 @@ body:JSON.stringify({name:id, password:pw})
 });
 const data = await r.json().catch(() => ({}));
 if(!r.ok){ $('startErr').textContent = data.error || ('Login failed (error ' + r.status + ').'); return; }
-playerId = data.name; me = chosen; ai = opp(me);
+playerId = data.name; sessionToken = data.token; me = chosen; ai = opp(me);
 $('meName').textContent = data.name;
 $('meNote').textContent = 'Playing ' + (me === 'w' ? 'White' : 'Black');
 setLabels();
@@ -661,6 +663,40 @@ resetGame();
 $('startErr').textContent = 'Cannot reach server. Check your connection.';
 }finally{
 btn.disabled = false; btn.textContent = 'Start Game';
+}
+}
+
+/* ================= SIMPAN HASIL ================= */
+
+// Hanya hasil pertama tiap game yang disimpan (undo setelah game selesai tidak mengubah catatan)
+async function saveResult(text, winner){
+if(!sessionToken || savedMatch === matchId) return;
+savedMatch = matchId;
+const note = document.createElement('div');
+note.id = 'saveNote';
+note.style.cssText = 'font-size:13px;color:#8fa3c4;text-align:center;';
+note.textContent = 'Saving result…';
+$('saveNote')?.remove();
+gameOverBox.insertBefore(note, gameOverBox.querySelector('button'));
+try{
+const r = await fetch('/api/result', {
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+token: sessionToken,
+result: winner === me ? 'win' : winner ? 'loss' : 'draw',
+reason: text,
+color: me,
+level,
+myTimeLeft: me === 'w' ? whiteTime : blackTime,
+aiTimeLeft: me === 'w' ? blackTime : whiteTime,
+moves: moveCount
+})
+});
+const data = await r.json().catch(() => ({}));
+note.textContent = r.ok ? 'Result saved ✓' : (data.error || 'Could not save result.');
+}catch(e){
+note.textContent = 'Could not save result (no connection).';
 }
 }
 
