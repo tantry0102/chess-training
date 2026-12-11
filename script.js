@@ -79,11 +79,12 @@ function beginCountdown(skipAsk){
 clearInterval(timerInterval);
 const id = gameId, el = $('countdown'), steps = ['3','2','1','Start!'];
 el.innerHTML = '';
-el.classList.add('show');
+el.classList.remove('show'); // lapisan redup hitung mundur baru dipasang setelah Start, supaya popup tidak ketumpuk 2 lapis gelap
 const lvl = difficultyEl.selectedOptions[0].text;
-if(skipAsk) setTimeout(() => { if(id === gameId) tick(); });
+const go = () => { if(id === gameId){ el.classList.add('show'); tick(); } };
+if(skipAsk) setTimeout(go);
 else askConfirm('Ready to play?', `You play ${me === 'w' ? 'White' : 'Black'} · Level ${lvl}`, 'Start',
-() => { if(id === gameId) tick(); },
+go,
 () => { if(id === gameId) leaveGame(false); }
 );
 let i = 0;
