@@ -338,7 +338,7 @@ animation:cdpop .8s ease-out both;
 @media(prefers-reduced-motion:reduce){#countdown span{animation:none;}}
 
 /* ===== popup konfirmasi ===== */
-#confirmBox{z-index:1000;}
+#confirmBox{z-index:1000;background:rgba(0,0,0,.5);}
 .panel p{font-size:15px;line-height:1.45;text-align:center;color:#b8c6e2;}
 .row{display:flex;gap:10px;}
 .row .btn{flex:1;}
