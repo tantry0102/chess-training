@@ -48,7 +48,7 @@ return [
 ];
 }
 
-function resetGame(){
+function resetGame(skipAsk){
 gameId++; matchId++;
 board = initBoard();
 currentTurn = 'w';
@@ -72,16 +72,17 @@ levelNote.textContent = 'Level ' + difficultyEl.selectedOptions[0].text;
 updateTurnUI();
 renderBoard();
 renderHistory();
-beginCountdown();
+beginCountdown(skipAsk === true);
 }
 
-function beginCountdown(){
+function beginCountdown(skipAsk){
 clearInterval(timerInterval);
 const id = gameId, el = $('countdown'), steps = ['3','2','1','Start!'];
 el.innerHTML = '';
 el.classList.add('show');
 const lvl = difficultyEl.selectedOptions[0].text;
-askConfirm('Ready to play?', `You play ${me === 'w' ? 'White' : 'Black'} · Level ${lvl}`, 'Start',
+if(skipAsk) setTimeout(() => { if(id === gameId) tick(); });
+else askConfirm('Ready to play?', `You play ${me === 'w' ? 'White' : 'Black'} · Level ${lvl}`, 'Start',
 () => { if(id === gameId) tick(); },
 () => { if(id === gameId) leaveGame(false); }
 );
@@ -643,10 +644,16 @@ document.querySelectorAll('.ranks').forEach(e => e.innerHTML = [...r].map(x => `
 
 /* ================= HALAMAN AWAL ================= */
 
-async function startGame(){
+function showStep(step){
+$('loginPanel').hidden = step !== 'login';
+$('setupPanel').hidden = step !== 'setup';
+$('startErr').textContent = '';
+}
+
+async function doLogin(){
 const id = $('uid').value.trim(), pw = $('pwd').value;
 if(!id || !pw){ $('startErr').textContent = 'Please enter your name and password.'; return; }
-const btn = $('btnStart');
+const btn = $('btnLogin');
 if(btn.disabled) return;
 btn.disabled = true; btn.textContent = 'Checking…';
 $('startErr').textContent = '';
@@ -658,18 +665,25 @@ body:JSON.stringify({name:id, password:pw})
 });
 const data = await r.json().catch(() => ({}));
 if(!r.ok){ $('startErr').textContent = data.error || ('Login failed (error ' + r.status + ').'); return; }
-playerId = data.name; sessionToken = data.token; me = chosen; ai = opp(me);
+playerId = data.name; sessionToken = data.token;
 $('meName').textContent = data.name;
-$('meNote').textContent = 'Playing ' + (me === 'w' ? 'White' : 'Black');
-setLabels();
-$('startScreen').classList.add('hide');
-difficultyEl.value = $('startLevel').value;
-resetGame();
+$('helloName').textContent = data.name;
+$('pwd').value = '';
+showStep('setup');
 }catch(e){
 $('startErr').textContent = 'Cannot reach server. Check your connection.';
 }finally{
 btn.disabled = false; btn.textContent = 'Log In';
 }
+}
+
+function startGame(){
+me = chosen; ai = opp(me);
+$('meNote').textContent = 'Playing ' + (me === 'w' ? 'White' : 'Black');
+setLabels();
+$('startScreen').classList.add('hide');
+difficultyEl.value = $('startLevel').value;
+resetGame(true); // langsung hitung mundur, tanpa popup
 }
 
 /* ================= SIMPAN HASIL ================= */
@@ -726,15 +740,17 @@ document.querySelectorAll('.side').forEach(b => b.onclick = () => {
 chosen = b.dataset.c;
 document.querySelectorAll('.side').forEach(x => x.classList.toggle('on', x === b));
 });
+$('btnLogin').onclick = doLogin;
 $('btnStart').onclick = startGame;
-['uid','pwd'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter') startGame(); }));
+['uid','pwd'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); }));
+$('btnLogout').onclick = () => { sessionToken = ''; playerId = ''; $('uid').value = ''; $('pwd').value = ''; showStep('login'); };
 function leaveGame(clearLogin){
 gameId++; gameOver = true; clearInterval(timerInterval);
 $('countdown').classList.remove('show');
 menuBox.classList.remove('show'); historyBox.classList.remove('show'); hideGameOver();
 $('startLevel').value = difficultyEl.value;
-if(clearLogin){ $('uid').value = ''; $('pwd').value = ''; }
-$('startErr').textContent = '';
+if(clearLogin){ sessionToken = ''; playerId = ''; $('uid').value = ''; $('pwd').value = ''; showStep('login'); }
+else showStep('setup');
 $('startScreen').classList.remove('hide');
 }
 $('btnNew').onclick = () => leaveGame(false);
