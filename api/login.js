@@ -1,24 +1,5 @@
-import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
-
-let sql = null, ready = null;
-
-// Sambung ke database & buat tabel (sekali per instance server)
-async function getDb() {
-  if (!process.env.DATABASE_URL) throw new Error('NO_DB_URL');
-  if (!sql) sql = neon(process.env.DATABASE_URL);
-  if (!ready) {
-    ready = sql`
-      CREATE TABLE IF NOT EXISTS players (
-        name_key      TEXT PRIMARY KEY,
-        name          TEXT NOT NULL,
-        password_hash TEXT NOT NULL,
-        created_at    TIMESTAMPTZ DEFAULT now()
-      )`.catch(e => { ready = null; throw e; });
-  }
-  await ready;
-  return sql;
-}
+import { getDb, newToken, hashToken, sendDbError } from './_db.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'API is running. Use POST to log in.' });
@@ -32,6 +13,7 @@ export default async function handler(req, res) {
   try {
     const db = await getDb();
     const key = name.toLowerCase();
+    let displayName = name, isNew = true;
 
     // Nama belum terdaftar → daftarkan otomatis
     const hash = await bcrypt.hash(password, 10);
@@ -40,17 +22,21 @@ export default async function handler(req, res) {
       VALUES (${key}, ${name}, ${hash})
       ON CONFLICT (name_key) DO NOTHING
       RETURNING name`;
-    if (inserted.length) return res.status(200).json({ ok: true, name, isNew: true });
 
-    // Nama sudah ada → cocokkan password
-    const rows = await db`SELECT name, password_hash FROM players WHERE name_key = ${key}`;
-    const ok = await bcrypt.compare(password, rows[0].password_hash);
-    if (!ok) return res.status(401).json({ error: 'Wrong password for this name.' });
+    if (!inserted.length) {
+      // Nama sudah ada → cocokkan password
+      const rows = await db`SELECT name, password_hash FROM players WHERE name_key = ${key}`;
+      const ok = await bcrypt.compare(password, rows[0].password_hash);
+      if (!ok) return res.status(401).json({ error: 'Wrong password for this name.' });
+      displayName = rows[0].name; isNew = false;
+    }
 
-    return res.status(200).json({ ok: true, name: rows[0].name, isNew: false });
+    // Token sesi: dipakai untuk menyimpan hasil game tanpa mengirim password lagi
+    const token = newToken();
+    await db`UPDATE players SET session_hash = ${hashToken(token)} WHERE name_key = ${key}`;
+
+    return res.status(200).json({ ok: true, name: displayName, isNew, token });
   } catch (err) {
-    console.error(err);
-    if (err.message === 'NO_DB_URL') return res.status(500).json({ error: 'Database not connected (DATABASE_URL missing).' });
-    return res.status(500).json({ error: 'Database error. Please try again.' });
+    return sendDbError(res, err);
   }
 }
