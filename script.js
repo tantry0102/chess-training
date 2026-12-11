@@ -118,7 +118,8 @@ $('topTime').textContent = formatTime(tm(ai));
 $('botTime').textContent = formatTime(tm(me));
 $('topTimer').classList.toggle('timer-active', !gameOver && currentTurn === ai);
 $('botTimer').classList.toggle('timer-active', !gameOver && currentTurn === me);
-undoBtn.disabled = !snaps.length || whiteTime <= 0 || blackTime <= 0 || (!gameOver && currentTurn !== me);
+undoBtn.disabled = gameOver || !snaps.length || whiteTime <= 0 || blackTime <= 0 || currentTurn !== me;
+$('btnHistory').disabled = gameOver; // setelah game selesai hanya Restart & Menu yang aktif
 }
 
 function startTimer(){
