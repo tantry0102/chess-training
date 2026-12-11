@@ -635,17 +635,33 @@ document.querySelectorAll('.ranks').forEach(e => e.innerHTML = [...r].map(x => `
 
 /* ================= HALAMAN AWAL ================= */
 
-function startGame(){
-const id = $('uid').value.trim();
-if(!id || !$('pwd').value){ $('startErr').textContent = 'Please enter your name and password.'; return; }
+async function startGame(){
+const id = $('uid').value.trim(), pw = $('pwd').value;
+if(!id || !pw){ $('startErr').textContent = 'Please enter your name and password.'; return; }
+const btn = $('btnStart');
+if(btn.disabled) return;
+btn.disabled = true; btn.textContent = 'Checking…';
 $('startErr').textContent = '';
-playerId = id; me = chosen; ai = opp(me);
-$('meName').textContent = id;
+try{
+const r = await fetch('/api/login', {
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({name:id, password:pw})
+});
+const data = await r.json().catch(() => ({}));
+if(!r.ok){ $('startErr').textContent = data.error || 'Login failed.'; return; }
+playerId = data.name; me = chosen; ai = opp(me);
+$('meName').textContent = data.name;
 $('meNote').textContent = 'Playing ' + (me === 'w' ? 'White' : 'Black');
 setLabels();
 $('startScreen').classList.add('hide');
 difficultyEl.value = $('startLevel').value;
 resetGame();
+}catch(e){
+$('startErr').textContent = 'Cannot reach server. Check your connection.';
+}finally{
+btn.disabled = false; btn.textContent = 'Start Game';
+}
 }
 
 /* ================= TOMBOL ================= */
