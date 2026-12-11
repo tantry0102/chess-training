@@ -78,7 +78,13 @@ beginCountdown();
 function beginCountdown(){
 clearInterval(timerInterval);
 const id = gameId, el = $('countdown'), steps = ['3','2','1','Start!'];
+el.innerHTML = '';
 el.classList.add('show');
+const lvl = difficultyEl.selectedOptions[0].text;
+askConfirm('Ready to play?', `You play ${me === 'w' ? 'White' : 'Black'} · Level ${lvl}`, 'Start',
+() => { if(id === gameId) tick(); },
+() => { if(id === gameId) leaveGame(false); }
+);
 let i = 0;
 const tick = () => {
 if(id !== gameId) return; // game diulang / keluar: biarkan yang baru yang mengurus
@@ -92,7 +98,6 @@ el.innerHTML = `<span class="${i === 3 ? 'go' : ''}">${steps[i]}</span>`;
 i++;
 setTimeout(tick, i === 4 ? 700 : 800);
 };
-tick();
 }
 
 function posKey(){
