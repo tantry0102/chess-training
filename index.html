@@ -110,9 +110,17 @@
 <h1><span>Royal</span> <span class="g">Chess</span></h1>
 <div class="tagline">Think • Plan • Win</div>
 </div>
-<div class="panel">
+<!-- Langkah 1: login -->
+<div class="panel" id="loginPanel">
 <div class="field"><label for="uid">Name</label><input id="uid" type="text" maxlength="20" autocomplete="off" placeholder="Enter your name"></div>
 <div class="field"><label for="pwd">Password</label><input id="pwd" type="password" autocomplete="off" placeholder="Enter your password"></div>
+<div id="startErr"></div>
+<button class="btn gold" id="btnLogin">Log In</button>
+</div>
+
+<!-- Langkah 2: pilih warna & level -->
+<div class="panel" id="setupPanel" hidden>
+<div class="hello">Welcome, <b id="helloName"></b></div>
 <div class="field"><label>Play as</label>
 <div class="sides">
 <button type="button" class="side on" data-c="w"><span class="sq br"><img src="https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg" alt=""></span>White</button>
@@ -129,8 +137,8 @@
 </select>
 </div>
 </div>
-<div id="startErr"></div>
-<button class="btn gold" id="btnStart">Log In</button>
+<button class="btn gold" id="btnStart">Start Game</button>
+<button class="btn" id="btnLogout">Log Out</button>
 </div>
 </div>
 
