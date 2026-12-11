@@ -366,3 +366,8 @@ animation:winPop .8s .2s cubic-bezier(.2,1.5,.4,1) both;
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes crownGlow{from{filter:drop-shadow(0 0 8px rgba(233,196,106,.45))}to{filter:drop-shadow(0 0 26px rgba(255,220,120,1))}}
 @media(prefers-reduced-motion:reduce){.wcrown,.wbig,.wsub{animation:none;}}
+
+/* ===== 2 langkah halaman awal ===== */
+.start .panel[hidden]{display:none;}
+.hello{text-align:center;font-size:16px;color:#b8c6e2;}
+.hello b{color:#f2d68a;}
