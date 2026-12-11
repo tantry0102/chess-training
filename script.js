@@ -649,7 +649,7 @@ headers:{'Content-Type':'application/json'},
 body:JSON.stringify({name:id, password:pw})
 });
 const data = await r.json().catch(() => ({}));
-if(!r.ok){ $('startErr').textContent = data.error || 'Login failed.'; return; }
+if(!r.ok){ $('startErr').textContent = data.error || ('Login failed (error ' + r.status + ').'); return; }
 playerId = data.name; me = chosen; ai = opp(me);
 $('meName').textContent = data.name;
 $('meNote').textContent = 'Playing ' + (me === 'w' ? 'White' : 'Black');
