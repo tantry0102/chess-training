@@ -1,49 +1,187 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>♟ Chess Game</title>
+<title>♛ Royal Chess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
-
 </head>
 <body>
 
+<!-- ikon -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fbe6a2"/><stop offset=".55" stop-color="#e2b650"/><stop offset="1" stop-color="#b98a2e"/>
+</linearGradient>
+</defs>
+<symbol id="i-crown" viewBox="0 0 64 42">
+<path d="M5 35 9 12l13 11L32 5l10 18 13-11 4 23Z" fill="url(#gold)"/>
+<rect x="6" y="36" width="52" height="5" rx="2" fill="url(#gold)"/>
+<circle cx="9" cy="10" r="3" fill="url(#gold)"/><circle cx="32" cy="3.5" r="3" fill="url(#gold)"/><circle cx="55" cy="10" r="3" fill="url(#gold)"/>
+<path d="M32 22 36 29 32 34 28 29Z" fill="#0a1630" opacity=".55"/>
+</symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><line x1="6" x2="6" y1="20" y2="14"/><line x1="12" x2="12" y1="20" y2="6"/><line x1="18" x2="18" y1="20" y2="10"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+</svg>
 
-<h1>♟ Chess Game</h1>
+<div class="app">
 
-<div style="font-weight:bold;">
-AI Difficulty
+<header class="brand">
+<svg class="crown" aria-hidden="true"><use href="#i-crown"/></svg>
+<h1><span>Royal</span> <span class="g">Chess</span></h1>
+<div class="tagline">Think • Plan • Win</div>
+</header>
+
+<!-- Computer (hitam) -->
+<section class="player">
+<div class="pcard">
+<div class="avatar">
+<svg viewBox="0 0 64 64" aria-hidden="true">
+<rect width="64" height="64" fill="#0d1d3f"/>
+<line x1="32" y1="10" x2="32" y2="20" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="32" cy="9" r="3.5" fill="#38bdf8"/>
+<rect x="9" y="30" width="5" height="12" rx="2.5" fill="#9fb3d6"/><rect x="50" y="30" width="5" height="12" rx="2.5" fill="#9fb3d6"/>
+<rect x="14" y="20" width="36" height="30" rx="13" fill="#eaf1ff"/>
+<rect x="19" y="27" width="26" height="16" rx="8" fill="#0a1630"/>
+<circle cx="26.5" cy="35" r="3.6" fill="#38bdf8"/><circle cx="37.5" cy="35" r="3.6" fill="#38bdf8"/>
+<path d="M16 64c0-8 7-12 16-12s16 4 16 12Z" fill="#c6d4ee"/>
+</svg>
+<i class="badge">AI</i>
+</div>
+<div class="info"><b>Computer</b><small id="levelNote">Level Easy</small></div>
+</div>
+<div class="timer-box" id="topTimer"><svg class="ico"><use href="#i-timer"/></svg><span class="ptime" id="topTime">10:00</span></div>
+</section>
+
+<div id="status"></div>
+
+<div class="board-wrap">
+<div class="files"></div>
+<div class="mid">
+<div class="ranks"></div>
+<div class="board" id="board"></div>
+<div class="ranks"></div>
+</div>
+<div class="files"></div>
 </div>
 
+<!-- Kamu (putih) -->
+<section class="player me">
+<div class="pcard">
+<div class="avatar">
+<svg viewBox="0 0 64 64" aria-hidden="true">
+<rect width="64" height="64" fill="#1b3568"/>
+<path d="M14 64c0-12 8-18 18-18s18 6 18 18Z" fill="#f3e6d3"/>
+<path d="M16 34c0-12 7-18 16-18s16 6 16 18c0 8-3 14-3 14H19s-3-6-3-14Z" fill="#4a2c1d"/>
+<ellipse cx="32" cy="34" rx="11" ry="13" fill="#ffd9b8"/>
+<path d="M21 31c3-7 8-9 11-9s9 2 11 9c-5-3-9-4-11-4s-7 1-11 4Z" fill="#4a2c1d"/>
+<circle cx="27.5" cy="35" r="1.6" fill="#2a1a12"/><circle cx="36.5" cy="35" r="1.6" fill="#2a1a12"/>
+<path d="M28.5 40.5q3.5 3 7 0" fill="none" stroke="#b5654a" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
+<svg class="crn" aria-hidden="true"><use href="#i-crown"/></svg>
+</div>
+<div class="info"><b id="meName">You</b><small id="meNote">Playing White</small></div>
+</div>
+<div class="timer-box" id="botTimer"><svg class="ico"><use href="#i-timer"/></svg><span class="ptime" id="botTime">10:00</span></div>
+</section>
+
+<nav class="actions">
+<button class="act" id="btnUndo"><svg class="ico"><use href="#i-undo"/></svg>Undo</button>
+<button class="act" id="btnRestart"><svg class="ico"><use href="#i-restart"/></svg>Restart</button>
+<button class="act" id="btnHistory"><svg class="ico"><use href="#i-bars"/></svg>History</button>
+<button class="act" id="btnMenu"><svg class="ico"><use href="#i-menu"/></svg>Menu</button>
+</nav>
+
+<div class="foot"><svg class="mini" aria-hidden="true"><use href="#i-crown"/></svg></div>
+
+<div id="countdown"></div>
+
+<!-- Halaman awal -->
+<div class="start" id="startScreen">
+<div class="brand">
+<svg class="crown" aria-hidden="true"><use href="#i-crown"/></svg>
+<h1><span>Royal</span> <span class="g">Chess</span></h1>
+<div class="tagline">Think • Plan • Win</div>
+</div>
+<div class="panel">
+<div class="field"><label for="uid">Name</label><input id="uid" type="text" maxlength="20" autocomplete="off" placeholder="Enter your name"></div>
+<div class="field"><label for="pwd">Password</label><input id="pwd" type="password" autocomplete="off" placeholder="Enter your password"></div>
+<div class="field"><label>Play as</label>
+<div class="sides">
+<button type="button" class="side on" data-c="w"><span class="sq br"><img src="https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg" alt=""></span>White</button>
+<button type="button" class="side" data-c="b"><span class="sq cr"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg" alt=""></span>Black</button>
+</div>
+</div>
+<div class="field"><label for="startLevel">Level</label>
+<div class="select-wrap">
+<select id="startLevel">
+<option value="easy">Easy</option>
+<option value="medium">Intermediate</option>
+<option value="hard">Hard</option>
+<option value="master">Master</option>
+</select>
+</div>
+</div>
+<div id="startErr"></div>
+<button class="btn gold" id="btnStart">Start Game</button>
+</div>
+</div>
+
+</div>
+
+<!-- Menu -->
+<div class="sheet" id="menuBox">
+<div class="panel">
+<h2>Menu</h2>
+<label class="lbl" for="difficulty">Computer level</label>
+<div class="select-wrap">
 <select id="difficulty">
 <option value="easy">Easy</option>
 <option value="medium">Intermediate</option>
 <option value="hard">Hard</option>
 <option value="master">Master</option>
 </select>
-
-<div class="timers">
-
-<div class="timer-box" id="whiteTimer">
-White : 10:00
+</div>
+<button class="btn primary" id="btnNew">New Game</button>
+<button class="btn" id="btnExit">Change Player</button>
+<button class="btn" data-close="menuBox">Close</button>
+</div>
 </div>
 
-<div class="timer-box" id="blackTimer">
-Black : 10:00
+<!-- History -->
+<div class="sheet" id="historyBox">
+<div class="panel">
+<h2>Move History</h2>
+<div id="historyList"></div>
+<button class="btn" data-close="historyBox">Close</button>
+</div>
 </div>
 
+<!-- Konfirmasi -->
+<div class="sheet" id="confirmBox">
+<div class="panel">
+<h2 id="confirmTitle">Restart game?</h2>
+<p id="confirmText"></p>
+<div class="row">
+<button class="btn" id="confirmNo">Cancel</button>
+<button class="btn primary" id="confirmYes">Restart</button>
+</div>
+</div>
 </div>
 
-
-<div id="turn">Turn : White</div>
-<div id="status"></div>
 <div id="gameOverBox">
+<canvas id="confetti"></canvas>
 <div id="gameOverText"></div>
-<button onclick="location.reload()">Play Again</button>
+<button onclick="resetGame()">Play Again</button>
 </div>
-<div class="board" id="board"></div>
+<div id="promoBox"></div>
 
 <script src="script.js"></script>
 </body>
